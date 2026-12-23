@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens (see DESIGN.md) ───────────────────────── */
+@theme {
+  --color-bg: #070708;
+  --color-surface: #111112;
+  --color-elevated: #18181a;
+  --color-line: #232325;
+  --color-line-strong: #333336;
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a8;
+  /* Decorative only (fails AA for body text). Never use for readable copy. */
+  --color-faint: #5e5e63;
+  /* Monochrome signal: white. Fills carry black text (bg on it: 19:1). */
+  --color-accent: #f5f5f5;
+  /* Soft white for small accent text (13:1 on bg). */
+  --color-accent-soft: #d4d4d8;
+  /* Secondary grey. Token name kept for compatibility. */
+  --color-cyan: #a1a1aa;
+  --color-success: #3ddc97;
+  --color-danger: #ff7a85;
+  --color-warning: #ffc45c;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --breakpoint-xs: 30rem;
+}
+
+@theme inline {
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-kaushan), "Brush Script MT", cursive;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-brand: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  :root {
+    --gutter: clamp(1.25rem, 4vw, 3.5rem);
+    --section-y: clamp(3.75rem, 7vw, 6rem);
+    --nav-h: 4.5rem;
+    color-scheme: dark;
+  }
+
+  html {
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  [id] {
+    scroll-margin-top: calc(var(--nav-h) + 1rem);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+@utility shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+/* Oversized display type. Fluid, tight tracking, optical balance. */
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 11.5vw, 12rem);
+  line-height: 0.9;
+  letter-spacing: 0;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@utility text-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: 0.002em;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@utility text-display-md {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  font-weight: 400;
+}
+
+/* Card and item titles: body face, bold, so long titles stay readable. */
+@utility text-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 1.2vw, 1.2rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+@utility text-lead {
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+
+/* Mono technical labels: indices, metadata, tags. */
+@utility text-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Accent word: one per heading, set as white outline (large display type only). */
+@utility accent-word {
+  color: transparent;
+  -webkit-text-stroke: 0.035em var(--color-ink);
+  paint-order: stroke fill;
+  font-style: normal;
+}
+
+@utility hairline {
+  border-color: var(--color-line);
+}
+
+/* Glass surface: near-opaque tint and a fine border. No backdrop-filter: the nav is
+   fixed over scrolling content, and a live blur would be recomputed every frame. */
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 92%, transparent);
+  border: 1px solid color-mix(in oklab, white 9%, transparent);
+}
+
+@utility text-gradient-signal {
+  background: linear-gradient(100deg, #ffffff 0%, var(--color-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────────────────── Atmosphere ───────────────────────── */
+/* Static film grain. A tiny SVG noise tile, composited once, never animated. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Column guides drawn behind content on large screens. */
+.column-guides {
+  background-image: linear-gradient(to right, color-mix(in oklab, white 3.5%, transparent) 1px, transparent 1px);
+  background-size: calc((min(100vw, 1440px) - 2 * var(--gutter)) / 6) 100%;
+  background-position: center;
+}
+
+/* Giant hero word: bright white at the top, fading to grey toward the base. */
+@utility text-gradient-ember {
+  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 36%, rgba(161, 161, 170, 0.5) 76%, rgba(161, 161, 170, 0.06) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero portrait idle float. */
+@keyframes float-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.float-bob {
+  animation: float-bob 7s ease-in-out infinite;
+}
+
+/* Animated flow along SVG connection paths (diagrams). Paused by reduced motion. */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.flow-line {
+  stroke-dasharray: 4 8;
+  animation: dash-flow 1.6s linear infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  animation: pulse-dot 2.4s var(--ease-out-expo) infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+.scroll-cue {
+  animation: scroll-cue 2.4s var(--ease-in-out-quart) infinite;
+}
+
+/* Stop decorative loops after the page is paused by the user. */
+html[data-scrolling] .flow-line,
+html[data-scrolling] .pulse-ring {
+  animation-play-state: paused;
+}
+
+html[data-motion="paused"] .flow-line,
+html[data-motion="paused"] .pulse-ring,
+html[data-motion="paused"] .scroll-cue,
+html[data-motion="paused"] .float-bob {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ───────────────────────── No-JS fallback ───────────────────────── */
+/* Motion renders initial (hidden) states into the server HTML. Without JS, show everything. */
+html.no-js [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+
+html.no-js [data-curtain],
+html.no-js [data-preloader],
+html[data-preloaded="1"] [data-preloader] {
+  display: none !important;
+}
